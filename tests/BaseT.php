@@ -13,6 +13,7 @@ abstract class BaseT extends TestCase
     protected static KernelT $kernelT;
 
 
+    #[\Override]
     protected function setUp() :void
     {
         static::$kernelT = new KernelT('test', true);
@@ -64,6 +65,7 @@ class KernelT extends Kernel
 {
     use MicroKernelTrait;
 
+    #[\Override]
     public function registerBundles(): iterable
     {
         return [

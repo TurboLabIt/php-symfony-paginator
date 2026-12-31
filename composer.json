@@ -1,6 +1,6 @@
 {
   "name": "turbolabit/paginatorbundle",
-  "description": "",
+  "description": "A simple Symfony bundle to render the \"classic\" pagination element",
   "type": "symfony-bundle",
   "license": "CC-BY-4.0",
   "authors": [
@@ -10,7 +10,8 @@
     }
   ],
   "require": {
-    "php": "^8.2"
+    "php": "^8.2",
+    "symfony/translation": "@stable"
   },
   "autoload": {
     "psr-4": {
@@ -21,9 +22,6 @@
     "psr-4": {
       "TurboLabIt\\PaginatorBundle\\Tests\\": "tests/"
     }
-  },
-  "require": {
-    "symfony/translation": "@stable"
   },
   "require-dev": {
     "symfony/framework-bundle": "@stable",

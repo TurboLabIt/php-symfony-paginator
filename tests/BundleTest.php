@@ -13,6 +13,7 @@ class BundleTest extends BaseT
     const BASE_URL              = 'https://test.com';
 
 
+    #[\Override]
     protected function getInstance()
     {
         return
@@ -39,61 +40,59 @@ class BundleTest extends BaseT
 
     public function testNullPages()
     {
-        // this must fail due to totalPages
-        $this->expectException(\TypeError::class);
-        $this->getInstance()->build(null, null);
-
-        // this must fail due to totalPages
-        $this->expectException(\TypeError::class);
-        $this->getInstance()->build(1, null);
-
         // this must be fine (page 1 of 1)
         $oPage = $this->getPages(null, 1);
         $this->checkOneOfOne($oPage);
+
+        // these must fail due to totalPages
+        $this->assertBuildFails(\TypeError::class, null, null);
+        $this->assertBuildFails(\TypeError::class, 1, null);
     }
 
 
     public function testZeroPages()
     {
-        // this must fail due to totalPages
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(0, 0);
-
         // this must be fine (page 1 of 1)
         $oPage = $this->getPages(0, 1);
         $this->checkOneOfOne($oPage);
+
+        // this must fail due to totalPages
+        $this->assertBuildFails(PaginatorException::class, 0, 0);
     }
 
 
     public function testOverflowPages()
     {
-        $this->expectException(PaginatorOverflowException::class);
-        $this->getInstance()->build(2, 1);
-
-        $this->expectException(PaginatorOverflowException::class);
-        $this->getInstance()->build(3, 2);
+        $this->assertBuildFails(PaginatorOverflowException::class, 2, 1);
+        $this->assertBuildFails(PaginatorOverflowException::class, 3, 2);
     }
 
 
     public function testNegativePages()
     {
-        // this must fail due to totalPages
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(0, -1);
+        // these must fail due to totalPages
+        $this->assertBuildFails(PaginatorException::class, 0, -1);
+        $this->assertBuildFails(PaginatorException::class, 1, -1);
 
-        // this must fail due to totalPages
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(1, -1);
+        $this->assertBuildFails(PaginatorException::class, -1, 0);
+        $this->assertBuildFails(PaginatorException::class, -1, 1);
+        $this->assertBuildFails(PaginatorException::class, -1, -1);
+    }
 
-        // this must fail due to totalPages
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(-1, 0);
 
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(-1, 1);
+    // expectException() covers one call only: the test ends there
+    protected function assertBuildFails(string $exceptionClass, ?int $currentPage, ?int $totalPages) : void
+    {
+        try {
+            $this->getInstance()->build($currentPage, $totalPages);
 
-        $this->expectException(PaginatorException::class);
-        $this->getInstance()->build(-1, -1);
+        } catch(\Throwable $ex) {
+
+            $this->assertInstanceOf($exceptionClass, $ex);
+            return;
+        }
+
+        $this->fail("build(" . json_encode($currentPage) . ", " . json_encode($totalPages) . ") must fail");
     }
 
 
@@ -103,7 +102,7 @@ class BundleTest extends BaseT
         $oPage = $this->getPages(null, 1);
         $this->checkOneOfOne($oPage);
 
-        $oPages = $this->getPages(1, 1);
+        $oPage = $this->getPages(1, 1);
         $this->checkOneOfOne($oPage);
     }
 }

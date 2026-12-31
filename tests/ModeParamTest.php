@@ -17,6 +17,7 @@ class ModeParamTest extends BaseT
     protected int $currentSlotNum = -1;
 
 
+    #[\Override]
     protected function getInstance()
     {
         return
